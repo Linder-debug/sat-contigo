@@ -1,0 +1,6 @@
+{
+  "name": "SAT Contigo",
+  "description": "Plataforma de acceso digital SAT Contigo, con autenticación por DNI y Google.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

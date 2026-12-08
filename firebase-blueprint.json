@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "Usuario": {
+      "title": "Usuario",
+      "description": "Perfil de usuario registrado en la aplicación SAT Contigo",
+      "type": "object",
+      "properties": {
+        "dni": {
+          "type": "string",
+          "description": "Documento Nacional de Identidad de 8 dígitos"
+        },
+        "nombre": {
+          "type": "string",
+          "description": "Nombre completo del usuario"
+        },
+        "email": {
+          "type": "null",
+          "description": "Email nulo, de acuerdo con el requerimiento de la aplicación"
+        },
+        "telefono": {
+          "type": ["string", "null"],
+          "description": "Número de teléfono registrado del usuario"
+        },
+        "createdAt": {
+          "type": "object",
+          "description": "Marca de tiempo de creación del registro"
+        }
+      },
+      "required": ["dni", "nombre", "createdAt"]
+    }
+  },
+  "firestore": {
+    "usuarios/{usuarioId}": {
+      "schema": "Usuario",
+      "description": "Colección de usuarios de SAT Contigo indexada por el UID de Firebase Auth"
+    }
+  }
+}

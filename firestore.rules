@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Context-free global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Schema Validation Helper
+    function isValidUsuario(data) {
+      return data.keys().hasAll(['dni', 'nombre', 'email', 'telefono', 'createdAt'])
+        && data.keys().size() == 5
+        && data.dni is string
+        && data.dni.size() == 8
+        && data.dni.matches('^[0-9]{8}$')
+        && data.nombre is string
+        && data.nombre.size() >= 3
+        && data.nombre.size() <= 100
+        && data.email == null
+        && (data.telefono == null || (data.telefono is string && data.telefono.size() >= 7 && data.telefono.size() <= 15))
+        && data.createdAt == request.time;
+    }
+
+    // usuarios Match Block
+    match /usuarios/{usuarioId} {
+      allow read: if isOwner(usuarioId) && isValidId(usuarioId);
+      
+      allow create: if isOwner(usuarioId) 
+        && isValidId(usuarioId) 
+        && isValidUsuario(request.resource.data);
+        
+      allow update: if isOwner(usuarioId) 
+        && isValidId(usuarioId) 
+        && isValidUsuario(request.resource.data)
+        && request.resource.data.dni == resource.data.dni
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'telefono']);
+        
+      allow delete: if false;
+    }
+  }
+}
